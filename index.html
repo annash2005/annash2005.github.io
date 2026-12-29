@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anna Shukhter</title>
+<meta name="claude:search" content="Interactive 3D personal website and portfolio of Anna Shukhter, a computer science student who builds LLM inference engines and backend systems. Visitors walk a Jack Russell terrier around a watercolor meadow and find playable spots for internships and research, plus a giant pop-up book of five projects whose pages turn to reveal a talking llama, a fetch game, a yoga figure, a tree-planting patch and a film screen. Works like a small exploration game, with a plain text version.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Playpen+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2f3d2c;--poppy:#d9503b;--paper:#fdfefc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#cfe8f0;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Playpen Sans",Nunito,cursive;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}a{color:inherit;text-underline-offset:4px}[hidden]{display:none!important}
+button{font:700 16px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid var(--poppy);outline-offset:3px}
+.btn{min-height:44px;padding:6px 18px;border:2px solid var(--ink);border-radius:22px 26px 20px 28px;background:var(--paper)}
+.btn.main{background:var(--ink);color:#fff}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#intro{position:fixed;left:max(5vw,20px);top:max(5vh,24px);max-width:min(560px,calc(100% - 40px));pointer-events:none;z-index:2}
+body:not(.moved) #intro{background:#fdfefcf2;border:2px solid var(--ink);border-radius:30px 40px 26px 36px/34px 28px 40px 30px;padding:clamp(18px,2.6vw,32px);max-width:min(470px,calc(100% - 40px))}
+h1{font-size:clamp(36px,5vw,58px)}#intro p{margin-top:14px;font-size:clamp(17px,1.7vw,20px);max-width:29em}
+#intro .hint{font-weight:700}
+body.moved #intro p{display:none}body.moved h1{font-size:26px}
+#bar{position:fixed;right:max(3vw,16px);bottom:max(3vh,16px);display:flex;gap:8px;z-index:4}
+#menu{position:fixed;right:max(3vw,16px);bottom:calc(max(3vh,16px) + 54px);z-index:4;width:min(300px,calc(100% - 32px));max-height:70vh;overflow:auto;background:var(--paper);border:2px solid var(--ink);border-radius:20px 26px 18px 24px;padding:8px}
+#menu button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;align-items:center;padding:4px 12px;border:0;border-radius:12px;background:none;text-align:left}#menu button:hover{background:#dcebcf}#menu span{color:#4d7340;font-size:14px}
+.sign{position:fixed;left:0;top:0;padding:6px 13px;min-height:36px;border:2px solid var(--ink);border-radius:16px 20px 15px 21px;background:var(--paper);font-size:15px;white-space:nowrap;will-change:transform}.sign.seen{background:#dcebcf}
+#say{position:fixed;left:0;top:0;font:700 22px "Playpen Sans",cursive;pointer-events:none;opacity:0;transition:opacity .2s}
+#card{position:fixed;left:max(3vw,16px);bottom:max(3vh,16px);z-index:3;width:min(430px,calc(100% - 32px));background:var(--paper);border:2px solid var(--ink);border-radius:26px 34px 24px 30px/30px 24px 34px 26px;padding:22px 24px}
+#card h2{font-size:25px;padding-right:44px}#card p{margin-top:10px}#card{max-height:calc(100% - 100px);overflow:auto}#cp{font-size:16px;line-height:1.42}ul{margin:10px 0 0;padding-left:20px}li+li{margin-top:7px}li::marker{color:var(--poppy)}
+#nav{display:flex;justify-content:space-between;align-items:center;width:100%;border-top:3px dotted #b9d1a4;padding:10px 0;margin:12px 0 -22px;font-weight:700;position:sticky;bottom:-22px;background:var(--paper)}@media(max-width:640px){#nav{margin-bottom:-16px;bottom:-16px}}
+#acts .pick{display:block;width:100%;text-align:left;padding:9px 16px;border:2px solid var(--ink);border-radius:18px 24px 17px 22px;background:#fff;line-height:1.3}#acts .pick:hover{background:#dcebcf}#acts .pick small{display:block;font-weight:400;font-size:15px}#card .who{margin-top:4px;font-weight:700;color:#4d7340}
+#x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
+#acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#acts a{display:inline-flex;align-items:center;font-weight:700}
+#out{min-height:1.5em;font-weight:700;color:var(--poppy)}#out:empty{display:none}
+dialog{width:min(760px,calc(100% - 24px));max-height:88vh;border:2px solid var(--ink);border-radius:26px;background:var(--paper);color:var(--ink);padding:clamp(20px,4vw,40px);overflow:auto}dialog::backdrop{background:#2f3d2c88}
+dialog h2{font-size:32px;margin-bottom:10px}dialog article{margin-top:24px}dialog h3{font-size:20px}dialog .who{font-weight:700;color:#4d7340}dialog form{position:sticky;top:0;float:right}
+@media(max-width:640px){#card{bottom:74px;padding:16px 18px;max-height:46vh;overflow:auto}#card h2{font-size:21px}body{font-size:16px}.sign{font-size:14px;padding:4px 10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="A watercolor meadow. Use the arrow keys to walk the dog, or the Places menu to visit each spot."></canvas>
+<div id="signs" aria-hidden="true"></div><div id="say" aria-hidden="true">Woof!</div>
+<header id="intro"><h1>Anna Shukhter</h1><p>I study computer science at the University of Illinois Urbana-Champaign and graduate in May 2027.</p><p class="hint">Take the dog for a walk. Tap the grass or use the arrow keys.</p></header>
+<section id="card" aria-live="polite" hidden><button id="x" aria-label="Close">×</button><h2 id="ct"></h2><p class="who" id="cw"></p><div id="cp"></div><p id="out"></p><div id="acts"></div><div id="nav" class="nav" hidden></div></section>
+<div id="menu" hidden></div>
+<div id="bar"><button class="btn" id="places" aria-expanded="false">Places</button><button class="btn" id="short">Short version</button></div>
+<dialog id="dlg" aria-labelledby="dh"><form method="dialog"><button class="btn">Close</button></form><h2 id="dh">The short version</h2><p>Computer science at the University of Illinois Urbana-Champaign, with minors in economics and statistics. Graduating May 2027.</p><div id="all"></div><article><h3>Toolkit</h3><p>CUDA, C++, Python, PyTorch, CUTLASS, Nsight Compute, FastAPI, Django, Node.js, React, Kafka, PostgreSQL, Redis, MongoDB, Docker, LangChain, Google ADK</p></article><article><h3>Say hello</h3><p><a href="mailto:annashukhter2005@gmail.com">annashukhter2005@gmail.com</a><br><a href="https://github.com/annash2005">GitHub</a> and <a href="https://www.linkedin.com/in/annashukhter">LinkedIn</a></p></article></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---------- content: edit the words here ----------
+const GH='https://github.com/annash2005/';
+// PROJ is the pop-up book, one page each, in this order
+const PROJ=[
+{id:'llama',name:'Llama CUDA Inference Engine',short:'160× faster decoding, written from scratch',who:'Project, Feb 2026 to Jun 2026',repo:'llama-cuda',b:['Built a Llama transformer inference engine in CUDA/C++ implementing RoPE, RMSNorm, SwiGLU, grouped-query attention, KV-cache, BPE tokenization, and top-k/nucleus sampling.','Achieved 160× faster per-token decode latency through KV-cache optimization (O(T²) → O(T)); profiled CUDA kernels with Nsight Compute to analyze occupancy, memory bottlenecks, and cuBLAS performance gaps.']},
+{id:'fetch',name:'LLM Inference Serving Engine',short:'Many prompts at once, nobody stuck in line',who:'Project, Jun 2026 to present',repo:'llm-serving-engine',b:['Implementing a continuous-batching scheduler and paged KV-cache manager (fixed-size pages, block tables) for concurrent multi-request LLM decoding, eliminating head-of-line blocking versus sequential serving.']},
+{id:'yoga',name:'PestoYoga',short:'Real-time feedback on your yoga poses',who:'Team project',repo:'PestoYoga',b:['A web app that gives real-time feedback on yoga poses and personalized exercise recommendations, built with three teammates.','Uses Google AI PoseLandmarker for pose detection and form correction, with a JavaScript frontend and an Express backend.']},
+{id:'game',name:'Environmental Game',short:'A 3D game about everyday choices',who:'Team project',repo:'EnviornmentalGame',b:['Implemented interactive game scenarios that simulate real-life situations, teaching players the environmental impact of their decisions.','Used Three.js to create immersive 3D environments.']},
+{id:'film',name:'Video Translator',short:'Translation for streaming video',who:'Project',repo:'videoTranslator',b:['A video translation app with a streaming server and a translation API, written mostly in Python with JavaScript and TypeScript.']}];
+const PLACES=[
+{id:'hub',x:1,z:-15,stop:4.9,top:4.7,name:'Projects',who:'Tap the book to turn the page, or pick one',b:[],skip:true},
+{id:'creek',x:21.3,z:-6,stop:4.6,top:3.4,name:'SoFi',who:'Software Engineer Intern, Jun 2026 to present',b:['Built a self-service feature configuration platform letting fraud engineers ship new detection features to production without engineering handoffs, using environment-aware guardrails, reducing integration turnaround up to 66%.']},
+{id:'bugs',x:-24,z:-3,stop:4.2,top:3,name:'Palo Alto Networks',who:'Software Engineer Intern, May 2025 to Aug 2025',b:['Spearheaded an agentic AI system leveraging Python, Google ADK, and internal LLM APIs to generate and validate test cases from 200+ firewall bug reports, increasing automated coverage and validation speed by 40%.','Engineered multi-agent coordination using custom Model Context Protocols (MCPs), integrating LLM reasoning, code search, and REST services to dynamically fill test gaps and reduce QA workload by 60%.']},
+{id:'logs',x:-21,z:-20,stop:4.4,top:3.8,name:'Excelfore',who:'Software Engineer Intern, Nov 2024 to May 2026',tip:'One of these logs is odd. Tap it.',b:['Developed an ML-powered log analysis system using Python, PostgreSQL, Redis, FastAPI, and Scikit-learn; analyzed 1,000+ logs to detect anomalies with 92% accuracy, enabling 50% faster debugging.','Built a RAG chatbot with LangChain and Django over 100 internal documents, achieving 3-second average query response and 80% faster retrieval.']},
+{id:'crow',x:12,z:11,stop:4,top:4.6,name:'UIUC Research Labs',who:'Research Assistant, Aug 2024 to present',tip:'Move your pointer or finger, he copies you.',b:['Multimodality Imaging Research Lab (Feb 2026 to present): developed embedded software using Zephyr RTOS on Seeed Studio hardware, enabling Bluetooth communication and real-time data streaming for smartphone monitoring.','Computer Vision Lab (Aug 2024 to May 2025): built human motion reconstruction pipelines (PyTorch, Open3D, TensorFlow) fusing IMU, RGB-D, and wearable sensor data via kinematic modeling.']},
+{id:'ducks',x:-13,z:14,stop:5.6,top:2.6,name:'CS 222: Software Design',who:'Course Assistant, Jan 2025 to May 2026',b:['Mentored 9 student teams through full-stack projects, providing office-hours guidance (100% completion rate).']},
+{id:'mail',x:5.5,z:-4,stop:2.8,top:2.7,name:'Contact',who:'annashukhter2005@gmail.com',b:['Write to me about slow systems, fast GPUs or good dogs.'],skip:true}];
+const list=b=>b.length>1?`<ul>${b.map(x=>`<li>${x}</li>`).join('')}</ul>`:b.length?`<p>${b[0]}</p>`:'';
+// ---------------------------------------------------
+$('all').innerHTML=[...PLACES,...PROJ].filter(p=>!p.skip).map(p=>`<article><h3>${p.name}</h3><p class="who">${p.who}</p>${list(p.b)}${p.repo?`<p><a href="${GH+p.repo}">Code on GitHub</a></p>`:''}</article>`).join('');
+$('short').onclick=()=>$('dlg').showModal();
+const start=saved=>{
+if(!window.THREE)throw Error('no three');
+const T=THREE,cv=$('view'),R=new T.WebGLRenderer({canvas:cv,antialias:false,powerPreference:'high-performance'});
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const scene=new T.Scene();scene.fog=new T.Fog('#d9ecec',34,92);
+const cam=new T.PerspectiveCamera(46,1,.1,260);
+scene.add(new T.HemisphereLight('#f4fbff','#9dbb84',.78));
+const sun=new T.DirectionalLight('#fff0d2',.52);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:90});sun.shadow.bias=-.002;sun.shadow.normalBias=.05;scene.add(sun,sun.target);
+let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const NOISE=`float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return ns(p)*.5+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.2;}`;
+// paint: flat colour with pigment pooling, fixed to the world
+const paint=(c,o={})=>{const {pool=.3,scale=.6,...rest}=o,m=new T.MeshLambertMaterial({color:c,...rest});m.onBeforeCompile=s=>{
+ s.vertexShader='varying vec3 vP;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvec4 wq=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwq=instanceMatrix*wq;\n#endif\nvP=(modelMatrix*wq).xyz;');
+ s.fragmentShader='varying vec3 vP;\n'+NOISE+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>\nfloat q=fb(vP.xz*${scale.toFixed(2)}+vP.y*.7);diffuseColor.rgb=mix(diffuseColor.rgb*${(1-pool*.5).toFixed(2)},mix(diffuseColor.rgb,vec3(1.),${(pool*.9).toFixed(2)}),smoothstep(.22,.78,q));`)};
+ m.customProgramCacheKey=()=>pool+'_'+scale;return m};
+const M={white:paint('#fdfbf4',{pool:.08}),tan:paint('#cd8a4e'),brown:paint('#96582c'),dark:paint('#33241a',{pool:.1}),red:paint('#e4634f'),wood:paint('#a57b56'),cream:paint('#f1e2c6',{pool:.15}),yellow:paint('#f6cd55'),stone:paint('#bcb9b4'),blue:paint('#6fb0cf'),orange:paint('#ee9040'),straw:paint('#ecca74'),purple:paint('#9a89d2')};
+const mesh=(g,m,x=0,y=0,z=0,sx=1,sy=sx,sz=sx)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;o.receiveShadow=true;return o};
+const S=new T.SphereGeometry(1,20,14),C=new T.CylinderGeometry(1,1,1,12),K=new T.ConeGeometry(1,1,12),B=new T.BoxGeometry(1,1,1);
+const grp=(...a)=>{const g=new T.Group();if(a.length)g.add(...a);return g};
+// ---------- land ----------
+const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const cx=z=>23+2.5*Math.sin(z*.12),POND=PLACES.find(p=>p.id==='ducks');
+const H=(x,z)=>{const r=Math.hypot(x,z);let h=Math.sin(x*.13+1)*Math.cos(z*.11)*1.1+Math.sin(x*.05-z*.07)*1.2;
+ for(const p of PLACES)h*=ss(3,11,Math.hypot(x-p.x,z-p.z));
+ h+=Math.pow(Math.max(0,r-43),1.2)*.2*(1+.45*Math.sin(Math.atan2(z,x)*5));
+ const d=Math.abs(x-cx(z)),pd=Math.hypot(x-POND.x,z-POND.z);h*=ss(1.5,9,d);
+ return h-1.15*Math.exp(-((d/1.9)**4))-1.1*Math.exp(-((pd/3.6)**6))};
+const gg=new T.PlaneGeometry(220,220,176,176);gg.rotateX(-Math.PI/2);{const p=gg.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,H(p.getX(i),p.getZ(i)));gg.computeVertexNormals()}
+const ground=mesh(gg,paint('#93bd74',{pool:.5,scale:.16}));ground.castShadow=false;scene.add(ground);
+const sky=new T.Mesh(new T.SphereGeometry(200,24,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:NOISE+'varying vec3 v;void main(){float c=fb(v.xz/(max(v.y,0.)+.28)*1.5+4.);vec3 b=mix(vec3(.87,.94,.94),vec3(.56,.79,.91),smoothstep(-.02,.45,v.y));gl_FragColor=vec4(mix(b,vec3(.995,.995,.985),smoothstep(.46,.66,c)*.92),1.);}'}));scene.add(sky);
+const water=paint('#7fbcd8',{pool:.55,scale:.5,transparent:true,opacity:.92});
+{const n=90,v=[],ix=[];for(let i=0;i<=n;i++){const z=-95+i*190/n;v.push(cx(z)-2.1,-.38,z,cx(z)+2.1,-.38,z);if(i<n){const a=i*2;ix.push(a,a+2,a+1,a+1,a+2,a+3)}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const w=mesh(g,water);w.castShadow=false;scene.add(w);
+const p=mesh(new T.CircleGeometry(4,36),water,POND.x,-.36,POND.z);p.rotation.x=-Math.PI/2;p.castShadow=false;scene.add(p)}
+// scatter with instancing
+const dum=new T.Object3D(),clear=(x,z,m)=>Math.abs(x-cx(z))>3&&PLACES.every(p=>Math.hypot(x-p.x,z-p.z)>m);
+const inst=(g,m,list,sh)=>{const o=new T.InstancedMesh(g,m,list.length);list.forEach((l,i)=>{dum.position.set(l.x,l.y,l.z);dum.rotation.set(l.rx||0,l.ry||0,0);dum.scale.set(l.sx,l.sy??l.sx,l.sz??l.sx);dum.updateMatrix();o.setMatrixAt(i,dum.matrix);if(l.c)o.setColorAt(i,new T.Color(l.c))});o.castShadow=!!sh;o.receiveShadow=true;o.frustumCulled=false;scene.add(o);return o};
+{const spots=(n,r0,r1,m)=>{const a=[];while(a.length<n){const t=rnd()*6.283,r=Math.sqrt(r0*r0+(r1*r1-r0*r0)*rnd()),x=Math.cos(t)*r,z=Math.sin(t)*r;if(clear(x,z,m))a.push({x,z,y:H(x,z)})}return a};
+const fl=[];for(const c of spots(60,3,42,2.4)){const col=['#e4634f','#f6cd55','#fffefa','#a596e0','#f29bae'][rnd()*5|0];for(let i=0;i<9;i++){const x=c.x+(rnd()-.5)*3.4,z=c.z+(rnd()-.5)*3.4;if(clear(x,z,2))fl.push({x,z,y:H(x,z),h:.35+rnd()*.4,col,r:rnd()*6})}}
+const sh=new T.Shape();for(let i=0;i<=50;i++){const a=i/50*6.2832,r=.72+.3*Math.cos(a*5);sh[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}const fg=new T.ShapeGeometry(sh);
+inst(C,paint('#6f9d5c',{emissive:'#22361a'}),fl.map(f=>({x:f.x,y:f.y+f.h/2,z:f.z,sx:.025,sy:f.h})));
+inst(fg,paint('#fff',{side:T.DoubleSide,pool:.15,emissive:'#352c2c'}),fl.map(f=>({x:f.x,y:f.y+f.h,z:f.z,rx:-.9,ry:f.r,sx:.21,c:f.col})));
+inst(S,paint('#e0a43c'),fl.map(f=>({x:f.x,y:f.y+f.h+.03,z:f.z,sx:.06})));
+inst(K,paint('#8fbf70',{pool:.4,emissive:'#33501f'}),spots(1700,1,46,1.5).map(g=>{const h=.22+rnd()*.35;return{...g,y:g.y+h/2-.04,sx:.06,sy:h,ry:rnd()*6,rx:(rnd()-.5)*.5}}));
+const tr=spots(64,35,66,8).map(t=>({...t,s:1.2+rnd()*1.1}));
+inst(C,M.wood,tr.map(t=>({x:t.x,y:t.y+t.s*1.1,z:t.z,sx:.2*t.s,sy:t.s*2.6})),1);
+inst(S,paint('#fff',{pool:.5,scale:.45}),tr.flatMap(t=>[[0,3,0,1.35],[.8,2.4,.3,1],[-.8,2.5,-.2,1.05]].map(([a,b,c,r])=>({x:t.x+a*t.s,y:t.y+b*t.s,z:t.z+c*t.s,sx:r*t.s,c:['#7fae78','#8fb968','#6fa283'][t.s*37%3|0]}))),1)}
+// ---------- animals ----------
+const makeDog=(band=M.red)=>{const g=grp(),body=grp(),head=grp(),tail=grp(),legs=[];
+ body.add(mesh(S,M.white,0,0,0,.36,.36,.66),mesh(S,M.white,0,.05,.38,.35,.38,.36),mesh(S,M.tan,.06,.12,-.3,.33,.28,.34));
+ const nk=mesh(C,M.white,0,.32,.62,.2,.5,.2);nk.rotation.x=.55;const bd=mesh(K,band,0,.17,.8,.29,.42,.2);bd.rotation.x=Math.PI-.35;const co=mesh(new T.TorusGeometry(.23,.07,8,18),band,0,.36,.66);co.rotation.x=Math.PI/2+.5;body.add(nk,bd,co);
+ head.position.set(0,.68,.8);head.add(mesh(S,M.tan,0,0,0,.3,.28,.31),mesh(S,M.white,0,-.09,.29,.17,.145,.3),mesh(S,M.white,0,.1,.13,.085,.2,.21),mesh(S,M.dark,0,-.03,.58,.07,.055,.055));
+ for(const s of[-1,1]){head.add(mesh(S,M.dark,s*.145,.06,.235,.043,.05,.04));const e=mesh(S,M.brown,s*.24,.16,.02,.07,.2,.15);e.rotation.set(.35,0,s*.55);head.add(e)}
+ body.add(head);tail.position.set(0,.2,-.58);const tl=mesh(C,M.white,0,.22,0,.06,.46,.06);tail.add(tl,mesh(S,M.white,0,.45,0,.062));tail.rotation.x=-.3;body.add(tail);
+ for(const[x,z]of[[-.2,.42],[.2,.42],[-.2,-.42],[.2,-.42]]){const l=grp(mesh(C,M.white,0,-.27,0,.085,.56,.085),mesh(S,M.white,0,-.54,.05,.1,.07,.14));l.position.set(x,-.12,z);body.add(l);legs.push(l)}
+ body.position.y=.72;g.add(body);g.userData={body,head,tail,legs,ph:0};return g};
+const animDog=(d,sp,dt,t,wag)=>{const u=d.userData;u.ph+=sp*dt*2.1;const a=Math.min(1,sp/6)*.75;u.legs.forEach((l,i)=>l.rotation.x=Math.sin(u.ph+(i===1||i===2?Math.PI:0))*a);u.body.position.y=.72+Math.abs(Math.sin(u.ph))*a*.13;u.tail.rotation.z=still?0:Math.sin(t*(wag?26:9))*(wag?.75:.32);u.head.rotation.z=sp<.1&&!still?Math.sin(t*.7)*.12:0};
+const dog=makeDog();dog.scale.setScalar(1.15);dog.position.set(saved.x??0,0,saved.z??0);scene.add(dog);dog.traverse(o=>o.userData.act='dog');
+const at=(id,...a)=>{const p=PLACES.find(q=>q.id===id),g=grp(...a);g.position.set(p.x,H(p.x,p.z),p.z);g.traverse(o=>{o.userData.act=o.userData.act||id});scene.add(g);p.g=g;return g};
+// the pop-up book
+const F=PLACES[0],BT=.62,pops={},book=at('hub',mesh(B,M.red,0,.18,0,7.3,.16,4.9),mesh(B,M.cream,-1.75,.42,0,3.4,.34,4.6),mesh(B,M.cream,1.75,.42,0,3.4,.34,4.6),mesh(B,M.wood,-2.7,1.9,-2.65,.2,3.8,.2),mesh(B,M.wood,2.7,1.9,-2.65,.2,3.8,.2),mesh(B,M.wood,0,3.45,-2.65,5.9,1.25,.2));
+const leaf=grp(mesh(B,M.white,1.72,0,0,3.4,.03,4.5));leaf.position.y=BT;leaf.visible=false;book.add(leaf);
+const hitBox=mesh(B,new T.MeshBasicMaterial({visible:true}),0,2.1,-.2,7.4,4.2,5.2);hitBox.visible=false;hitBox.userData.act='hub';book.add(hitBox);
+const pop=(id,...a)=>{const i=grp(...a),o=grp(i);o.position.y=BT;o.scale.setScalar(.001);o.visible=false;o.traverse(q=>q.userData.act='hub');book.add(o);pops[id]=o;return i};
+const HB=(x,z)=>Math.abs(x-F.x)<3.7&&Math.abs(z-F.z)<2.5?H(F.x,F.z)+BT:H(x,z);
+let page=0,flip=null;
+// llama
+const lhead=grp(mesh(S,M.cream,0,0,0,.3,.32,.34),mesh(S,M.white,0,-.07,.32,.17,.15,.22),mesh(S,M.dark,0,-.02,.52,.06,.04,.04),mesh(S,M.dark,-.2,.07,.22,.045),mesh(S,M.dark,.2,.07,.22,.045),mesh(K,M.cream,-.16,.42,-.05,.08,.34),mesh(K,M.cream,.16,.42,-.05,.08,.34),mesh(S,M.cream,0,.26,.08,.2,.16,.18));lhead.position.set(0,3.05,1);
+{const nk=mesh(C,M.cream,0,2.3,.86,.24,1.5,.24);nk.rotation.x=.16;const g=pop('llama',mesh(S,M.cream,0,1.35,0,.62,.62,.95),mesh(S,M.cream,0,1.5,.5,.5,.52,.5),nk,lhead,mesh(S,M.red,0,1.52,-.12,.66,.52,.5),mesh(S,M.yellow,0,1.54,-.12,.67,.525,.18),mesh(S,M.cream,0,1.7,-.95,.18,.24,.16),...[[-.3,.5],[.3,.5],[-.3,-.5],[.3,-.5]].map(([x,z])=>mesh(C,M.cream,x,.48,z,.13,1,.13)));g.rotation.y=.6;g.scale.setScalar(.74);g.position.set(.2,0,-.3)}
+// projects sign, yoga mat, seedlings, film screen
+const board=(w,h,cw,chh,fn)=>{const c=document.createElement('canvas');c.width=cw;c.height=chh;const x=c.getContext('2d'),tx=new T.CanvasTexture(c),m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshLambertMaterial({map:tx}));const d=()=>{fn(x,cw,chh);tx.needsUpdate=true};d();document.fonts?.load('700 60px "Playpen Sans"').then(d,()=>{});return{m,d}};
+const word=(x,t,w,h,px,bg,fg)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.fillStyle=fg;x.font=`700 ${px}px "Playpen Sans",cursive`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2)};
+const title=board(5.5,1.02,1100,204,(x,w,h)=>{const t=page?PROJ[page-1].name:'Projects';word(x,'',w,h,10,'#f3dcb4','#3b2a1c');let z=130;do{x.font=`700 ${z}px "Playpen Sans",cursive`;z-=4}while(x.measureText(t).width>w-70);word(x,t,w,h,z+4,'#f3dcb4','#3b2a1c')});title.m.position.set(0,3.45,-2.53);title.m.userData.act='hub';book.add(title.m);
+pop('contents',...PROJ.map((_,i)=>{const m=[M.red,M.yellow,M.blue,M.purple,M.orange][i],x=-2.4+i*1.2,z=i%2?.5:-.5,h=1.25+(i%3)*.3;return grp(mesh(C,paint('#6f9d5c'),x,h/2,z,.05,h,.05),...[0,1,2,3,4].map(k=>mesh(S,m,x+Math.cos(k*1.257)*.27,h+Math.sin(k*1.257)*.27,z,.2,.2,.09)),mesh(S,i===1?M.brown:M.yellow,x,h,z+.06,.17,.17,.12))}));
+const limb=(a,b,q=.075)=>{const v=new T.Vector3(b[0]-a[0],b[1]-a[1],0),o=mesh(C,M.cream,(a[0]+b[0])/2,(a[1]+b[1])/2,0,q,v.length(),q);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o};
+{const J=[[-.95,.12],[-.45,.62],[0,1],[.75,.85],[.8,.12],[0,1.85],[-.65,1.85],[-1.25,1.85],[.65,1.85],[1.25,1.85]],L=[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,7],[5,8],[8,9]];const fig=grp(...L.map(([a,b])=>limb(J[a],J[b],a===2&&b===5?.17:.085)),...J.map(p=>mesh(S,M.red,p[0],p[1],0,.12)),mesh(S,M.cream,0,2.3,0,.27,.31,.27));fig.scale.setScalar(1.15);const g=pop('yoga',mesh(B,M.purple,0,.06,0,3.4,.1,1.4),fig);g.rotation.y=.15;g.scale.setScalar(.85)}
+let pose=0,planted=0,lang=0;
+const seed=[[-.2,-1.2],[1.6,-.6],[.9,1.3],[-1,1.2],[2.4,.9],[1.1,-2.2]].map(([x,z],i)=>{const t=grp(mesh(C,M.wood,0,.55,0,.1,1.1,.1),mesh(S,paint(['#8fc46a','#7fae78','#a5cc6a'][i%3]),0,1.55,0,.68,.75,.68));t.position.set(x,0,z);t.scale.setScalar(.001);return t});
+{const g=pop('game',...seed,...[...Array(6)].map((_,i)=>mesh(S,M.brown,seed[i].position.x,.02,seed[i].position.z,.36,.13,.36)),mesh(C,M.blue,-1.5,.32,-.9,.26,.55,.26),mesh(new T.TorusGeometry(.2,.035,8,16),M.blue,-1.5,.68,-.9));g.scale.setScalar(.92);g.position.set(-.5,0,.2)}
+const HI=[['Hello!','English'],['¡Hola!','Spanish'],['Привет!','Russian'],['Bonjour !','French'],['नमस्ते!','Hindi'],['你好！','Chinese']],film=board(3.7,2.1,640,364,(x,w,h)=>{word(x,HI[lang][0],w,h,112,'#fffdf5','#2f3d2c');x.fillStyle='#e4634f';x.fillRect(40,h-46,w-80,10)}),drawFilm=film.d;film.m.position.set(0,2.35,.1);
+pop('film',mesh(B,M.brown,0,2.35,0,4,2.4,.14),mesh(C,M.wood,-1.5,.6,0,.08,1.3,.08),mesh(C,M.wood,1.5,.6,0,.08,1.3,.08),film.m).scale.setScalar(.8);
+// fetch club
+const pups=[M.blue,M.yellow,M.purple].map((b,i)=>{const d=makeDog(b);d.scale.setScalar(.72);d.position.set(F.x-1.7+i*1.7,0,F.z+.5);d.userData.home=d.position.clone();d.traverse(o=>o.userData.act='hub');scene.add(d);return d});
+pop('fetch',mesh(C,M.wood,-3.2,.8,-.4,.09,1.6,.09),mesh(C,M.wood,3.2,.8,-.4,.09,1.6,.09),...[...Array(9)].map((_,i)=>{const f=mesh(K,[M.red,M.yellow,M.blue][i%3],-2.8+i*.7,1.42-Math.sin((i+.5)/9*Math.PI)*.35,-.4,.2,.38,.04);f.rotation.x=Math.PI;return f})).position.z=-1.4;
+const THROW=[[12,-4],[5,3],[8,5.5],[4,-1],[7,-6.5],[5,1]],balls=THROW.map(([d,x])=>{const b=mesh(S,M.yellow,0,0,0,.19);b.visible=false;b.userData.spot=new T.Vector3(F.x+x,0,F.z-1-Math.sqrt(Math.max(1,d*d-x*x*.6)));scene.add(b);return b});
+let game=null;const best={};
+const play=n=>{game={n,t:0,next:0,done:0,run:Array(n).fill(null)};balls.forEach(b=>{b.visible=true;b.position.copy(b.userData.spot);b.position.y=H(b.position.x,b.position.z)+.19});pups.forEach(p=>p.position.copy(p.userData.home));out(n>1?'Three dogs, off they go…':'One dog, six throws…')};
+// creek gate
+const gate=mesh(B,M.wood,0,.05,0,3.9,1.1,.16);at('creek',mesh(C,M.wood,-2.1,.6,0,.14,2.6,.14),mesh(C,M.wood,2.1,.6,0,.14,2.6,.14),mesh(B,M.wood,0,1.75,0,4.7,.16,.22),gate);
+let open=false,gateT=0;const boats=[...Array(16)].map((_,i)=>{const b=grp(mesh(S,[M.red,M.orange,M.yellow][i%3],0,0,0,.34,.06,.46),mesh(C,M.wood,0,.3,0,.025,.55,.025),mesh(K,M.white,.14,.34,0,.17,.36,.02));b.userData.z=-34+i*2.6;scene.add(b);return b}),GZ=-6;
+// bug wall
+const wall=[];for(let y=0;y<3;y++)for(let i=0;i<6-(y%2);i++){const s=mesh(B,M.stone,0,.3+y*.52,-2.2+i*.86+(y%2)*.43,.55,.48,.8);s.rotation.set((rnd()-.5)*.1,(rnd()-.5)*.14,0);wall.push(s)}
+const bugs=[...Array(8)].map((_,i)=>{const b=grp(mesh(S,M.red,0,0,0,.2,.15,.24),mesh(S,M.dark,0,0,.2,.11),mesh(S,M.dark,.08,.11,.02,.05,.03,.05),mesh(S,M.dark,-.08,.11,-.03,.05,.03,.05));b.position.set(.42,.4+(i*7%5)*.27,-1.9+i*.56);b.rotation.set(0,rnd()*.8,-1.4);b.userData={home:b.position.clone(),fly:0,i};b.traverse(o=>o.userData.act='bug'+i);return b});at('bugs',...wall,...bugs);
+const caught=()=>bugs.filter(b=>b.userData.fly).length,catchBug=i=>{const b=i==null?bugs.find(b=>!b.userData.fly):bugs[i];if(b&&!b.userData.fly){b.userData.fly=.01;const n=caught();out(n<8?`${n} caught, ${8-n} to go.`:'All clear! Every bug found.');if(cur?.id==='bugs')acts()}};
+// logs
+const ends=[M.straw,M.blue],logs=[];for(let y=0;y<3;y++)for(let i=0;i<4-y;i++){const l=grp(mesh(C,M.wood,0,0,0,.44,2.6,.44),mesh(C,M.straw,0,0,0,.36,2.66,.36));l.rotation.x=Math.PI/2;l.position.set(-1.38+i*.92+y*.46,.45+y*.8,0);const k=logs.length;l.traverse(o=>o.userData.act='log'+k);logs.push(l)}
+const lg=at('logs',...logs);lg.rotation.y=.65;let odd=5;const setOdd=k=>{odd=k;logs.forEach((l,i)=>l.children[1].material=ends[i===k?1:0])};setOdd(5);
+let hop=null;const pickLog=k=>{if(k===odd){hop={l:logs[k],t:0,y:logs[k].position.y};out('Found it! The blue one. There’s a new odd log now.');setTimeout(()=>setOdd((odd+4)%logs.length),2400)}else out('That one looks normal. Keep looking.')};
+// ducks
+const ducks=[...Array(9)].map((_,i)=>{const s=i?.6:1,d=grp(mesh(S,i?M.yellow:M.white,0,.22,0,.26,.22,.36),mesh(S,i?M.yellow:M.white,0,.56,.22,.17),mesh(S,M.orange,0,.53,.42,.08,.035,.12),mesh(S,M.dark,.1,.6,.34,.028),mesh(S,M.dark,-.1,.6,.34,.028));d.scale.setScalar(s*1.35);d.traverse(o=>o.userData.act='ducks');scene.add(d);return d});at('ducks');
+let follow=false;const trail=[];
+// scarecrow
+const arm=s=>{const g=grp(mesh(C,M.blue,s*.55,0,0,.15,1.1,.15),mesh(S,M.straw,s*1.2,0,0,.19));g.children[0].rotation.z=Math.PI/2;g.position.set(s*.3,2.1,0);return g},aL=arm(-1),aR=arm(1),ch=grp(mesh(S,M.straw,0,0,0,.38,.4,.38),mesh(C,M.brown,0,.3,0,.62,.06,.62),mesh(K,M.brown,0,.6,0,.36,.62,.36),mesh(S,M.dark,-.13,.06,.34,.045),mesh(S,M.dark,.13,.06,.34,.045),mesh(K,M.orange,0,-.05,.44,.06,.24,.06));ch.children[5].rotation.x=Math.PI/2;ch.position.y=2.75;
+const crow=at('crow',mesh(C,M.wood,0,.8,0,.1,1.7,.1),mesh(C,M.blue,0,1.75,0,.4,1.05,.32),mesh(C,M.red,0,2.32,0,.27,.14,.27),aL,aR,ch);const ptr={x:0,y:0};let wave=0;
+// mailbox
+{const m=mesh(C,M.red,0,1.5,0,.34,.95,.34);m.rotation.x=Math.PI/2;const g=at('mail',mesh(C,M.wood,0,.62,0,.09,1.3,.09),mesh(B,M.red,0,1.36,0,.68,.32,.95),m,mesh(B,M.yellow,.4,1.8,.1,.05,.5,.08),mesh(B,M.yellow,.4,2,.24,.05,.18,.3),mesh(B,M.white,0,1.44,.5,.4,.26,.04));g.rotation.y=-.5}
+const solid=PLACES.map(p=>({x:p.x,z:p.z,r:{fetch:0,creek:0,ducks:0,logs:2.4,bugs:0,mail:.8,hub:4}[p.id]??1.3}));
+
+// ---------- interface ----------
+const found=new Set(saved.found||[]);let cur=null,closed=null,timer=0;
+const out=s=>{$('out').textContent=s};
+const btn=(t,f,main)=>{const b=document.createElement('button');b.className='btn'+(main?' main':'');b.textContent=t;b.onclick=f;$('acts').append(b)},link=(t,h)=>{const a=document.createElement('a');a.className='btn';a.href=h;a.textContent=t;$('acts').append(a)};
+const talk=cache=>{clearTimeout(timer);const w='Hello from the hill. The grass is excellent today, and I remember every word so far.'.split(' ');let i=0;const step=()=>{i++;out('“'+w.slice(0,i).join(' ')+(i<w.length?'…':'”'));lhead.userData.t=.16;if(i<w.length)timer=setTimeout(step,cache?80:90+i*60)};step()};
+const proj=()=>cur===F&&page?PROJ[page-1]:null;
+const acts=()=>{$('acts').textContent='';$('nav').textContent='';$('nav').hidden=true;const pj=proj(),id=pj?pj.id:cur.id;
+ if(id==='hub')PROJ.forEach((p,i)=>{const b=document.createElement('button');b.className='pick';b.innerHTML=`${p.name}<small>${p.short}</small>`;b.onclick=()=>turn(i+1);$('acts').append(b)});
+ if(id==='yoga')btn('Downward dog!',()=>{pose=4;out('Great form. Hold it…')},1);
+ if(id==='game')btn(planted<6?'Plant a tree':'Start over',()=>{if(planted<6){planted++;out(planted<6?`${planted} planted. The meadow says thanks.`:'A whole little forest!')}else{planted=0;out('')}acts()},1);
+ if(id==='film')btn('Translate',()=>{lang=(lang+1)%HI.length;drawFilm();out(`Now in ${HI[lang][1]}.`)},1);
+ if(id==='llama'){btn('Talk with memory',()=>talk(true),1);btn('Without memory',()=>talk(false))}
+ if(id==='fetch'){btn('Three dogs',()=>play(3),1);btn('One dog',()=>play(1))}
+ if(id==='creek'&&!open)btn('Open the gate',()=>{open=true;gateT=8;out('And everything flows again.');acts()},1);
+ if(id==='bugs')caught()<8?btn('Catch a bug',()=>catchBug(),1):btn('Let them go',()=>{bugs.forEach(b=>{b.userData.fly=0;b.position.copy(b.userData.home);b.visible=true});out('');acts()},1);
+ if(id==='logs')btn('Show me',()=>pickLog(odd),1);
+ if(id==='ducks')btn(follow?'Back to the pond':'Follow me, ducklings',()=>{follow=!follow;trail.length=0;for(let i=0;i<60;i++){const a=i*.085-.5,c=Math.cos(a)*2.5,f=Math.sin(a)*2.5;trail.push({x:dog.position.x-Math.cos(yaw)*c+Math.sin(yaw)*f,z:dog.position.z+Math.sin(yaw)*c+Math.cos(yaw)*f})};out(follow?'Now go for a walk.':'');acts()},1);
+ if(id==='crow'){btn('Wave to him',()=>{wave=3},1)}
+ if(id==='mail'){btn('Copy my email',()=>navigator.clipboard.writeText('annashukhter2005@gmail.com').then(()=>out('Copied!'),()=>out('Copying is blocked here, but it’s written above.')),1);link('GitHub','https://github.com/annash2005');link('LinkedIn','https://www.linkedin.com/in/annashukhter')}
+ if(pj){link('Code',GH+pj.repo);const n=$('nav');n.hidden=false;[['Previous',page-1],[`${page} of ${PROJ.length}`],['Next',(page+1)%(PROJ.length+1)]].forEach(([t,k])=>{const b=document.createElement(k==null?'span':'button');b.textContent=k===0?'All projects':t;if(k!=null){b.className='btn';b.onclick=()=>turn(k)}n.append(b)})}};
+const fill=()=>{const p=proj()||cur;$('ct').textContent=p.name;$('cw').textContent=p.who;$('cp').innerHTML=list(p.b);$('card').scrollTop=0;out(p.tip||'');acts()};
+const turn=k=>{if(flip||k===page)return;clearTimeout(timer);flip={t:0,from:page,to:k,dir:k>page?1:-1};if(game){game=null;balls.forEach(b=>b.visible=false)}page=k;title.d();if(cur===F)fill()};
+const menu=()=>{$('menu').innerHTML=PLACES.map((p,i)=>`<button data-i="${i}">${p.name}<span>${found.has(p.id)?'visited':''}</span></button>`).join('')};menu();
+const showMenu=v=>{$('menu').hidden=!v;$('places').setAttribute('aria-expanded',v)};
+$('places').onclick=()=>showMenu($('menu').hidden);
+const signs=PLACES.map(p=>{const b=document.createElement('button');b.className='sign';b.tabIndex=-1;b.textContent=p.name;b.onclick=()=>go(p);$('signs').append(b);if(found.has(p.id))b.classList.add('seen');return b});
+const show=p=>{clearTimeout(timer);cur=p;$('card').hidden=!p;if(!p)return;fill();if(!found.has(p.id)){found.add(p.id);signs[PLACES.indexOf(p)].classList.add('seen');menu();wag=1.6}};
+$('x').onclick=()=>{closed=cur;show(null)};
+let goal=null,yaw=saved.yaw??Math.PI,pitch=.23,head=yaw+(saved.found?.length?0:Math.PI-.55),shX=0,shY=0,wag=0,jump=0,speed=0,dragAt=-9,now=0;
+const moved=()=>document.body.classList.add('moved');if(saved.found?.length)moved();
+const go=p=>{moved();closed=null;showMenu(false);let dx=dog.position.x-p.x,dz=dog.position.z-p.z;if(p.id==='creek'){dx=-1;dz=.25}if(p.id==='hub'){dx=.05;dz=1}if(p.id==='bugs'){dx=1;dz=.2}const l=Math.hypot(dx,dz)||1;goal={x:p.x+dx/l*p.stop,z:p.z+dz/l*p.stop,run:1,p}};
+$('menu').onclick=e=>{const b=e.target.closest('button');if(b){go(PLACES[b.dataset.i]);cv.focus()}};cv.tabIndex=0;
+const pet=()=>{wag=2;jump=1;$('say').style.opacity=1;setTimeout(()=>$('say').style.opacity=0,900)};
+// input
+const keys={},KM={ArrowUp:'f',w:'f',W:'f',ArrowDown:'b',s:'b',S:'b',ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r'};
+addEventListener('keydown',e=>{if($('dlg').open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='Escape'){showMenu(false);if(cur){closed=cur;show(null)}}if(e.key===' '&&!e.target.closest('button,a')){e.preventDefault();pet()}const k=KM[e.key];if(k){e.preventDefault();keys[k]=1;goal=null;moved()}});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
+const ray=new T.Raycaster(),v2=new T.Vector2();let dn=null;
+cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,m:0,id:e.pointerId};showMenu(false);try{cv.setPointerCapture(e.pointerId)}catch{}});
+addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=1-e.clientY/innerHeight*2;if(!dn||dn.id!==e.pointerId)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;dn.m+=Math.abs(dx)+Math.abs(dy);if(dn.m>9){yaw-=dx*.006;pitch=Math.min(.85,Math.max(.16,pitch+dy*.004));dragAt=now}dn.x=e.clientX;dn.y=e.clientY});
+addEventListener('pointercancel',()=>dn=null);
+addEventListener('pointerup',e=>{const d=dn;dn=null;if(!d||d.m>9)return;v2.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(v2,cam);
+ const hit=ray.intersectObjects(scene.children.filter(o=>o!==sky&&!o.isInstancedMesh),true).find(h=>h.object===ground||h.object.userData.act);if(!hit)return;const a=hit.object.userData.act||'';
+ if(a==='dog')return pet();if(a==='hub'&&cur===F)return turn((page+1)%(PROJ.length+1));if(/^bug\d/.test(a)&&cur?.id==='bugs')return catchBug(+a.slice(3));if(/^log\d/.test(a)&&cur?.id==='logs')return pickLog(+a.slice(3));
+ const p=PLACES.find(q=>q.id===a.replace(/\d+$/,'')||(q.id==='bugs'&&/^bug/.test(a))||(q.id==='logs'&&/^log/.test(a)));if(p&&p!==cur)return go(p);
+ const by=PLACES.find(q=>q!==cur&&Math.hypot(hit.point.x-q.x,hit.point.z-q.z)<q.stop*.65);if(by)return go(by);
+ moved();goal={x:hit.point.x,z:hit.point.z}});
+// ---------- watercolour pass ----------
+const RT=R.capabilities.isWebGL2&&T.WebGLMultisampleRenderTarget?T.WebGLMultisampleRenderTarget:T.WebGLRenderTarget,rt=new RT(4,4),post=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:rt.texture},r:{value:new T.Vector2()},k:{value:1}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:NOISE+`uniform sampler2D t;uniform vec2 r;uniform float k;varying vec2 u;
+void main(){vec2 p=u*r/k;vec2 w=vec2(fb(p/26.)-.5,fb(p/26.+40.)-.5)*5.+vec2(ns(p/5.)-.5,ns(p/5.+9.)-.5)*1.6;vec2 q=u+w*k/r;vec2 e=1.3*k/r;
+vec3 a=texture2D(t,q+vec2(e.x,0.)).rgb,b=texture2D(t,q-vec2(e.x,0.)).rgb,c=texture2D(t,q+vec2(0.,e.y)).rgb,d=texture2D(t,q-vec2(0.,e.y)).rgb;vec3 o=(a+b+c+d)*.25;
+float g=length(a-b)+length(c-d);o*=1.-vec3(.36,.42,.46)*smoothstep(.1,.62,g);
+float m=fb(p/150.+2.);o=mix(o,vec3(.995,.995,.98),smoothstep(.5,.85,m)*.24);o*=1.-.09*smoothstep(.45,.2,m);
+o*=.965+.05*ns(p/1.4)+.02*ns(p/3.);
+vec2 s=min(p,r/k-p);float f=min(s.x,s.y)-5.-13.*fb(p/22.);o=mix(vec3(.992,.996,.985),o,smoothstep(0.,3.,f));gl_FragColor=vec4(o,1.);}`}),ps=new T.Scene(),pc=new T.Camera();ps.add(new T.Mesh(new T.PlaneGeometry(2,2),post));post.uniforms.t.value=rt.texture;ps.children[0].frustumCulled=false;
+let scaleK=Math.min(devicePixelRatio||1,1.6);
+const size=()=>{const w=innerWidth,h=innerHeight;R.setPixelRatio(scaleK);R.setSize(w,h,false);rt.setSize(w*scaleK|0,h*scaleK|0);post.uniforms.r.value.set(w*scaleK,h*scaleK);post.uniforms.k.value=scaleK;cam.aspect=w/h;cam.fov=w<h?58:46;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+// ---------- loop ----------
+const ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),look=new T.Vector3(dog.position.x,1.6,dog.position.z),tmp=new T.Vector3(),stepTo=(o,x,z,s)=>{const dx=x-o.position.x,dz=z-o.position.z,l=Math.hypot(dx,dz);if(l<=s){o.position.x=x;o.position.z=z;return true}o.position.x+=dx/l*s;o.position.z+=dz/l*s;o.rotation.y+=ang(Math.atan2(dx,dz)-o.rotation.y)*.25;return false};
+const place2D=(el,v,off)=>{tmp.copy(v).project(cam);const ok=tmp.z<1&&Math.abs(tmp.x)<1.05&&tmp.y<.88&&tmp.y>-1;if(ok)el.style.transform=`translate(${(tmp.x+1)/2*innerWidth}px,${(1-tmp.y)/2*innerHeight}px) translate(-50%,${off})`;return ok};
+let last=0,slow=0,dist=8.4;const sp3=new T.Vector3();
+const tick=ms=>{requestAnimationFrame(tick);const raw=(ms-last)/1000;last=ms;const dt=Math.min(.05,Math.max(0,raw));now+=dt;const t=now;
+ if(raw>.034&&raw<.5){if(++slow>70&&scaleK>.8){scaleK=Math.max(.8,scaleK*.75);slow=0;size()}}else slow=Math.max(0,slow-1);
+ // dog
+ let mx=0,mz=0,want=0;const f=(keys.f||0)-(keys.b||0),rr=(keys.r||0)-(keys.l||0),fs=Math.sin(yaw),fc=Math.cos(yaw);
+ if(f||rr){mx=fs*f-fc*rr;mz=fc*f+fs*rr;want=8}else if(goal){mx=goal.x-dog.position.x;mz=goal.z-dog.position.z;const l=Math.hypot(mx,mz);want=Math.min(goal.run?14:9,l*4+1);if(l<.3){if(goal.p){head=Math.atan2(goal.p.x-dog.position.x,goal.p.z-dog.position.z)}goal=null;want=0;mx=mz=0}}
+ if(goal){goal.t=(goal.t||0)+dt;if(goal.t>9){goal=null;want=0;mx=mz=0}}
+ speed+=(want-speed)*Math.min(1,dt*9);const ml=Math.hypot(mx,mz);
+ if(ml&&want){head=Math.atan2(mx,mz);const st=Math.min(speed*dt,goal?ml:9);dog.position.x+=mx/ml*st;dog.position.z+=mz/ml*st}else speed*=.8;
+ for(const s of solid){const dx=dog.position.x-s.x,dz=dog.position.z-s.z,l=Math.hypot(dx,dz)||.01,q=s.r+.5;if(s.r&&l<q){dog.position.x=s.x+dx/l*q+(-dz/l)*dt*4;dog.position.z=s.z+dz/l*q+dx/l*dt*4}}
+ const rad=Math.hypot(dog.position.x,dog.position.z);if(rad>42){dog.position.x*=42/rad;dog.position.z*=42/rad;if(goal&&Math.hypot(goal.x,goal.z)>41.5)goal=null}
+ dog.rotation.y+=ang(head-dog.rotation.y)*Math.min(1,dt*10);jump=Math.max(0,jump-dt*1.7);wag=Math.max(0,wag-dt);
+ const gy=HB(dog.position.x,dog.position.z);dog.position.y=Math.max(gy,-.75)+(still?0:Math.abs(Math.sin(jump*Math.PI*2))*jump*.9);animDog(dog,speed,dt,t,wag>0);
+ if(pose){pose=Math.max(0,pose-dt);if(speed>1)pose=0;const e=ss(0,.5,pose)*ss(0,.5,4-pose),u=dog.userData;u.body.rotation.x=.5*e;u.body.position.y+=.06*e;u.legs.forEach((l,i)=>l.rotation.x=(i<2?-1.25:-.5)*e);u.head.rotation.x=.35*e}else{dog.userData.body.rotation.x=0;dog.userData.head.rotation.x=0}
+ seed.forEach((o,i)=>{const w=i<planted?1:.001;o.scale.setScalar(o.scale.x+(w-o.scale.x)*Math.min(1,dt*3.5))});
+ // camera
+ const df=ang(head+(cur&&speed<1?(cur===F?.16:.42):0)-yaw);if(t-dragAt>1.2&&(speed>1||cur)&&!(f<0))yaw+=(Math.abs(df)<2.9?df:2.9)*Math.min(1,dt*(goal?.run||cur?1.7:.8));
+ const phone=innerWidth<=640,wd=cur?(cur===F?12.4:8.6):8.4;dist+=(wd-dist)*Math.min(1,dt*2);
+ sp3.set(dog.position.x+fs*(cur?2.4:1.2),dog.position.y*(jump?.3:1)+(phone&&cur?-.2:1.5),dog.position.z+fc*(cur?2.4:1.2));look.lerp(sp3,Math.min(1,dt*6));
+ cam.position.set(look.x-Math.sin(yaw)*Math.cos(pitch)*dist,look.y+Math.sin(pitch)*dist+.5,look.z-Math.cos(yaw)*Math.cos(pitch)*dist);cam.position.y=Math.max(cam.position.y,H(cam.position.x,cam.position.z)+.9);cam.lookAt(look);
+ {const W=innerWidth,V=innerHeight,m=document.body.classList.contains('moved'),k=Math.min(1,dt*4),tx=phone?0:cur?-W*.17:m?0:-W*.16,ty=phone?(cur?V*.2:m?0:-V*.14):0;shX+=(tx-shX)*k;shY+=(ty-shY)*k;cam.setViewOffset(W,V,shX,shY,W,V)}
+ cam.updateMatrixWorld();sky.position.copy(cam.position);
+ sun.target.position.set(dog.position.x,0,dog.position.z);sun.position.set(dog.position.x-16,30,dog.position.z+14);
+ // places
+ let near=null,nd=99;for(const p of PLACES){const d=Math.hypot(dog.position.x-p.x,dog.position.z-p.z)-p.stop;if(d<1.3&&d<nd){nd=d;near=p}}
+ if(closed&&near!==closed)closed=null;
+ if(cur&&Math.hypot(dog.position.x-cur.x,dog.position.z-cur.z)>cur.stop+3.5)show(null);
+ if(near&&near!==cur&&near!==closed&&!(goal&&goal.p&&goal.p!==near))show(near);
+ PLACES.forEach((p,i)=>{const d=Math.hypot(dog.position.x-p.x,dog.position.z-p.z),el=signs[i],vis=p!==cur&&d<40&&place2D(el,sp3.set(p.x,H(p.x,p.z)+p.top,p.z),'-100%');el.style.visibility=vis?'visible':'hidden';el.style.opacity=vis?Math.min(1,(44-d)/14):0;el.style.zIndex=vis?1:0});
+ place2D($('say'),sp3.set(dog.position.x,dog.position.y+2.4,dog.position.z),'-100%');
+ // llama
+ const lt=lhead.userData.t=Math.max(0,(lhead.userData.t||0)-dt);lhead.children[1].position.y=-.07-(lt>.08?.07:0);lhead.rotation.z=still?0:Math.sin(t*.8)*.08;
+ // book
+ {if(flip){flip.t=Math.min(1,flip.t+dt*(still?9:1.15));const e=ss(.12,.88,flip.t);leaf.visible=true;leaf.rotation.z=flip.dir>0?e*Math.PI:(1-e)*Math.PI;if(flip.t>=1){flip=null;leaf.visible=false}}
+ const id=k=>k?PROJ[k-1].id:'contents';for(const k in pops){const f=flip?(k===id(flip.to)?ss(.55,1,flip.t):k===id(flip.from)?1-ss(0,.4,flip.t):0):k===id(page)?1:0,o=pops[k];o.visible=f>.01;o.scale.set(1,Math.max(.001,f*(1+.18*Math.sin(f*Math.PI))),1)}
+ pups.forEach(p=>{const f=pops.fetch.scale.y;p.visible=pops.fetch.visible;p.scale.set(.72,.72*f,.72)})}
+ // fetch
+ if(game){game.t+=dt;for(let i=0;i<game.n;i++){const p=pups[i];let j=game.run[i];if(!j){if(game.next<6)j=game.run[i]={b:balls[game.next++],back:false};else{animDog(p,0,dt,t,true);continue}}
+  const tg=j.back?p.userData.home:j.b.userData.spot;if(stepTo(p,tg.x,tg.z,9*dt)){if(j.back){j.b.visible=false;game.done++;game.run[i]=null}else j.back=true}p.position.y=HB(p.position.x,p.position.z);animDog(p,9,dt,t,false);if(j.back)j.b.position.set(p.position.x+Math.sin(p.rotation.y)*.95,p.position.y+1,p.position.z+Math.cos(p.rotation.y)*.95)}
+  if(game.done===6){best[game.n]=game.t;const a=best[3]?.toFixed(1),b=best[1]?.toFixed(1);if(cur===F&&page===2)out(a&&b?`Three dogs: ${a} s. One dog: ${b} s.`:`All back in ${game.t.toFixed(1)} seconds. Now try ${game.n>1?'one dog':'three'}.`);game=null}}
+ pups.forEach((p,i)=>{if(!game||i>=game.n){p.position.y=HB(p.position.x,p.position.z);p.rotation.y+=ang(Math.atan2(dog.position.x-p.position.x,dog.position.z-p.position.z)-p.rotation.y)*.06;animDog(p,0,dt,t,cur===F)}});
+ // creek: the gate shuts itself, then boats come back round and line up again
+ if(open&&(gateT-=dt)<=0){open=false;let k=0;boats.forEach(b=>{if(b.userData.z>9||b.userData.z<-22)b.userData.z=-20-(k++)*1.3});if(cur?.id==='creek'){out('');acts()}}
+ gate.position.y+=((open?1.25:.05)-gate.position.y)*Math.min(1,dt*4);const up=boats.filter(b=>b.userData.z<GZ-.3).sort((a,b)=>b.userData.z-a.userData.z);
+ boats.forEach((b,i)=>{const q=up.indexOf(b),lim=!open&&q>=0?GZ-.8-(q>>1)*.95:1e9;b.userData.z=Math.min(Math.max(b.userData.z,-1e9),1e9);if(b.userData.z<lim)b.userData.z=Math.min(lim,b.userData.z+dt*(open?4.4:2.6));if(b.userData.z>40)b.userData.z=-40;const z=b.userData.z;b.position.set(cx(z)+(i%2?.6:-.6),-.3+(still?0:Math.sin(t*2+i)*.04),z);b.rotation.y=Math.sin(i+t*.4)*.3});
+ // bugs
+ bugs.forEach(b=>{const u=b.userData;if(u.fly){u.fly+=dt;b.position.x+=dt*(1+Math.sin(u.fly*7+u.i));b.position.y+=dt*2.6;b.position.z+=Math.sin(u.fly*5+u.i)*dt*2;b.rotation.z*=.95;b.visible=u.fly<3}else if(!still)b.position.z=u.home.z+Math.sin(t*.8+u.i*2)*.1});
+ if(hop){hop.t+=dt*1.6;hop.l.position.y=hop.y+Math.abs(Math.sin(hop.t*Math.PI*2))*.7*(1-hop.t);if(hop.t>=1){hop.l.position.y=hop.y;hop=null}}
+ // ducks
+ if(follow){const l=trail[0];if(!l||Math.hypot(l.x-dog.position.x,l.z-dog.position.z)>.22){trail.unshift({x:dog.position.x,z:dog.position.z});if(trail.length>90)trail.pop()}}
+ ducks.forEach((d,i)=>{let x,z;if(follow){const q=trail[Math.min(trail.length-1,7+i*4)]||dog.position;x=q.x;z=q.z}else{const a=(still?0:t*.28)-i*.3;x=POND.x+Math.cos(a)*2.2;z=POND.z-Math.sin(a)*2.2}
+  const l=Math.hypot(x-d.position.x,z-d.position.z);if(!d.userData.in){d.position.set(x,0,z);d.userData.in=1}else if(l>.05)stepTo(d,x,z,Math.min(l,(follow||l>1.5?11:2)*dt));d.position.y=Math.max(H(d.position.x,d.position.z),-.42)+(l>.3&&!still?Math.abs(Math.sin(t*14+i))*.12:0)});
+ // scarecrow
+ wave=Math.max(0,wave-dt);const wv=wave?Math.sin(t*12)*.4:0;crow.rotation.y+=ang(Math.atan2(cam.position.x-crow.position.x,cam.position.z-crow.position.z)-crow.rotation.y)*.05;const ty=ptr.y*1.1;aR.rotation.z+=((wave?1+wv:ty+ptr.x*.5)-aR.rotation.z)*.15;aL.rotation.z+=((wave?-.1:-ty+ptr.x*.5)-aL.rotation.z)*.15;ch.rotation.z=-ptr.x*.25;ch.rotation.y=ptr.x*.5;
+ R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(null);R.render(ps,pc)};
+requestAnimationFrame(tick);
+window.claude?.hot?.snapshot?.(()=>({x:dog.position.x,z:dog.position.z,yaw,found:[...found]}));
+};
+const boot=d=>{try{start(d||{})}catch(e){console.error(e);document.querySelector('.hint').textContent='The 3D meadow can’t run in this browser, so here’s the short version.';$('places').hidden=true;$('dlg').showModal()}};
+const h=window.claude?.hot;h?.ready?h.ready(boot):boot(h?.data);
+}
+</script>
+</body>
+</html>
